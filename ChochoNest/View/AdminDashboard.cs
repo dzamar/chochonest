@@ -24,8 +24,7 @@ namespace ChochoNest.View
         private void btn_RiwayatTransaksi_Click(object sender, EventArgs e)
         {
             RiwayatTransaksiForm riwayatTrxForm = new RiwayatTransaksiForm(LoggedInUser);
-            riwayatTrxForm.Show();
-            this.Hide();
+            riwayatTrxForm.ShowDialog();
         }
 
         private void btn_Dashboard_Click(object sender, EventArgs e)
@@ -38,8 +37,7 @@ namespace ChochoNest.View
         private void btn_KelolaKatalog_Click(object sender, EventArgs e)
         {
             KelolaKatalog FK = new KelolaKatalog();
-            FK.Show(); 
-            this.Hide();
+            FK.ShowDialog();
         }
 
         private void AdminDashboard_Load(object sender, EventArgs e)

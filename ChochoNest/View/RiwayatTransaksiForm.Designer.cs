@@ -28,11 +28,22 @@ namespace ChochoNest.View
         /// </summary>
         private void InitializeComponent()
         {
+            btnBack = new Button();
             this.SuspendLayout();
+            //
+            // btnBack
+            //
+            btnBack.Location = new Point(12, 12);
+            btnBack.Name = "btnBack";
+            btnBack.Size = new Size(75, 23);
+            btnBack.Text = "Back";
+            btnBack.UseVisualStyleBackColor = true;
+            btnBack.Click += btnBack_Click;
             //
             // RiwayatTransaksiForm
             //
             this.ClientSize = new System.Drawing.Size(800, 450);
+            this.Controls.Add(btnBack);
             this.Name = "RiwayatTransaksiForm";
             this.Load += new System.EventHandler(this.RiwayatTransaksiForm_Load);
             this.ResumeLayout(false);
@@ -40,5 +51,7 @@ namespace ChochoNest.View
         }
 
         #endregion
+
+        private Button btnBack;
     }
 }
