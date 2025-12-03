@@ -8,11 +8,11 @@ namespace ChochoNest.View
     public partial class FormPembayran : Form
     {
         private int _totalBelanja;
-        private System.Windows.Forms.Timer _timerSimulasi;
+        private System.Windows.Forms.Timer? _timerSimulasi;
         private int _detikTunggu = 5;
         public int NominalBayar { get; private set; }
         public int NominalKembali { get; private set; }
-        public string MetodeDipilih { get; private set; }
+        public string? MetodeDipilih { get; private set; }
 
         public FormPembayran(int total)
         {
@@ -33,14 +33,12 @@ namespace ChochoNest.View
             pnlTunai.Visible = true;
             pnlQRIS.Visible = false;
 
-            // Ubah warna tombol
             btnModeTunai.BackColor = Color.SaddleBrown;
             btnModeTunai.ForeColor = Color.White;
 
             btnModeQRIS.BackColor = Color.White;
             btnModeQRIS.ForeColor = Color.Black;
 
-            // Matikan timer QRIS jika sedang jalan
             if (_timerSimulasi != null) _timerSimulasi.Stop();
         }
 
@@ -98,7 +96,6 @@ namespace ChochoNest.View
         }
         private void GenerateGambarQR()
         {
-            // Bikin data QR unik
             string dataQR = $"CHOCHO_{DateTime.Now.Ticks}_RP{_totalBelanja}";
 
             QRCodeGenerator qrGenerator = new QRCodeGenerator();
@@ -110,13 +107,12 @@ namespace ChochoNest.View
 
         private void MulaiSimulasiScan()
         {
-            _detikTunggu = 5; // Waktu tunggu 5 detik
+            _detikTunggu = 5;
             lblStatusQR.Text = "Silakan Scan QR di atas... (5)";
             lblStatusQR.ForeColor = Color.Black;
 
-            // Inisialisasi Timer
             _timerSimulasi = new System.Windows.Forms.Timer();
-            _timerSimulasi.Interval = 1000; // 1 detik
+            _timerSimulasi.Interval = 1000;
             _timerSimulasi.Tick += (s, e) =>
             {
                 _detikTunggu--;
@@ -143,7 +139,6 @@ namespace ChochoNest.View
         {
             if (_timerSimulasi != null) _timerSimulasi.Stop();
 
-            // Kirim sinyal OK ke form utama agar data disimpan ke database
             this.DialogResult = DialogResult.OK;
             this.Close();
         }

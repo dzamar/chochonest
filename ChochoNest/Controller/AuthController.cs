@@ -21,27 +21,33 @@ namespace ChochoNest.Controller
             _dbContext = new DbContext();
         }
 
-        public bool Login(User user)
+        public User Login(User user)
         {
             try
             {
                 using (var conn = new NpgsqlConnection(_dbContext.connStr))
                 {
                     conn.Open();
-                    string query = "SELECT 1 FROM \"user\" WHERE username = @username AND password = @password LIMIT 1";
+                    string query = "SELECT id_user, username, password, role FROM \"user\" WHERE username = @username AND password = @password LIMIT 1";
 
                     using (var cmd = new NpgsqlCommand(query, conn))
                     {
                         cmd.Parameters.AddWithValue("@username", user.Username);
                         cmd.Parameters.AddWithValue("@password", user.Password);
 
-                        using (var read = cmd.ExecuteReader())
+                        using (var reader = cmd.ExecuteReader())
                         {
-                            if (read.Read())
+                            if (reader.Read())
                             {
-                                return true;
+                                return new User
+                                {
+                                    Id = reader.GetInt32(reader.GetOrdinal("id_user")),
+                                    Username = reader.GetString(reader.GetOrdinal("username")),
+                                    Password = reader.GetString(reader.GetOrdinal("password")),
+                                    Role = reader.GetString(reader.GetOrdinal("role"))
+                                };
                             }
-                            return false;
+                            return null; // Login failed
                         }
                     }
                 }
@@ -49,7 +55,7 @@ namespace ChochoNest.Controller
             catch (Exception ex)
             {
                 MessageBox.Show("Login Error: " + ex.Message);
-                return false;
+                return null; // Login failed due to an exception
             }
         }
         public bool Register(User user)

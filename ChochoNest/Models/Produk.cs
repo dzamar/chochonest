@@ -9,10 +9,9 @@ namespace ChochoNest.Models
     public class Produk
     {
         private int _idProduk;
-        private string _namaProduk;
+        private string? _namaProduk;
         private int _harga;
         private int _stok;
-        //private byte[] _gambarProduk;
 
         public int IdProduk
         {
@@ -37,6 +36,6 @@ namespace ChochoNest.Models
             get { return _stok; }
             set { _stok = value; }
         }
-        public byte[] gambarProduk { get; set; }
+        public byte[]? gambarProduk { get; set; }
     }
 }

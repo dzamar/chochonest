@@ -33,38 +33,38 @@ namespace ChochoNest.View
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
-            User user = new User();
-            user.Username = tbUsername.Text;
-            user.Password = tbPassword.Text;
+            User loginAttemptUser = new User();
+            loginAttemptUser.Username = tbUsername.Text;
+            loginAttemptUser.Password = tbPassword.Text;
 
-            if (string.IsNullOrWhiteSpace(user.Username) || string.IsNullOrWhiteSpace(user.Password))
+            if (string.IsNullOrWhiteSpace(loginAttemptUser.Username) || string.IsNullOrWhiteSpace(loginAttemptUser.Password))
             {
                 MessageBox.Show("Username dan Password harus di isi", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
 
-            // Perkondisian Login Admin
-            if (user.Username == "admin" && user.Password == "1234")
+            User loggedInUser = _authController.Login(loginAttemptUser);
+
+            if (loggedInUser != null)
             {
-                MessageBox.Show("Login Admin berhasil!", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                MessageBox.Show($"Login berhasil. Selamat datang {loggedInUser.Username} (Role: {loggedInUser.Role})", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                // Contoh buka form admin
-                AdminDashboard AK = new AdminDashboard();
-                AK.Show();
-                this.Hide();
-                return;
-            }
-
-            var auth = _authController.Login(user);
-
-            if (auth)
-            {
-                MessageBox.Show($"Login berhasil. Selamat datang {user.Username}", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
-
-                // Contoh buka form pelanggan
-                KatalogPelanggan KP= new KatalogPelanggan();
-                KP.Show();
-                this.Hide();
+                if (loggedInUser.Role == "admin")
+                {
+                    AdminDashboard adminDashboard = new AdminDashboard(loggedInUser);
+                    adminDashboard.Show();
+                    this.Hide();
+                }
+                else if (loggedInUser.Role == "user")
+                {
+                    KatalogPelanggan katalogPelanggan = new KatalogPelanggan(loggedInUser);
+                    katalogPelanggan.Show();
+                    this.Hide();
+                }
+                else
+                {
+                    MessageBox.Show("Role pengguna tidak dikenal.", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
             }
             else
             {

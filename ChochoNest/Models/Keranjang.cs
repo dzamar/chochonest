@@ -10,7 +10,7 @@ namespace ChochoNest.Models
     {
         public int Id { get; set; }
         public int ProdukId { get; set; } = 0;
-        public string Name { get; set; }
+        public string? Name { get; set; }
         public decimal Price { get; set; }
         public int Quantity { get; set; }
         public decimal PriceTotal { get; set; }

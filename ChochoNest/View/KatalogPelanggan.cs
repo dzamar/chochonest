@@ -1,12 +1,8 @@
 ﻿using ChochoNest.Models;
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.IO;
 using System.Windows.Forms;
 
 namespace ChochoNest.View
@@ -14,38 +10,132 @@ namespace ChochoNest.View
     public partial class KatalogPelanggan : Form
     {
         public static List<int> Keranjang = new List<int>();
-
         private readonly ProdukContext _controller = new ProdukContext();
+        
+        private Panel panelSidebar;
+        private Panel panelHeader;
         private FlowLayoutPanel panelProduk;
+        
+        public User LoggedInUser { get; private set; }
 
-        public KatalogPelanggan()
+        public KatalogPelanggan(User user)
         {
             InitializeComponent();
-            InitializePanelProduk();
+            LoggedInUser = user;
+            
+            SetupLayout();
             LoadProdukToPanel();
         }
 
-        private void InitializePanelProduk()
+        // --- INI BAGIAN YANG TADI HILANG ---
+        // Fungsi ini wajib ada karena dipanggil oleh Designer
+        private void KatalogPelanggan_Load(object sender, EventArgs e)
         {
+            // Biarkan kosong, atau bisa dipakai untuk reload data jika perlu
+        }
+        // -----------------------------------
+
+        private void SetupLayout()
+        {
+            this.Text = "ChochoNest - Katalog Pelanggan";
+            this.WindowState = FormWindowState.Maximized;
+            this.BackColor = Color.WhiteSmoke;
+
+            // Setup Header
+            panelHeader = new Panel
+            {
+                Dock = DockStyle.Top,
+                Height = 60,
+                BackColor = Color.White
+            };
+
+            Label lblWelcome = new Label
+            {
+                Text = $"Halo, {LoggedInUser.Username}!",
+                Font = new Font("Segoe UI", 12, FontStyle.Bold),
+                ForeColor = Color.SaddleBrown,
+                AutoSize = true,
+                Location = new Point(20, 15)
+            };
+            panelHeader.Controls.Add(lblWelcome);
+
+            // Setup Sidebar
+            panelSidebar = new Panel
+            {
+                Dock = DockStyle.Left,
+                Width = 220,
+                BackColor = Color.SaddleBrown,
+                Padding = new Padding(10)
+            };
+
+            Button btnKatalog = CreateMenuButton("📦 Katalog Produk", 0);
+            btnKatalog.Click += (s, e) => LoadProdukToPanel();
+
+            Button btnKeranjang = CreateMenuButton("🛒 Lihat Keranjang", 50);
+            btnKeranjang.Click += KeranjangBTN_Click;
+
+            Button btnRiwayat = CreateMenuButton("📜 Riwayat Transaksi", 100);
+            btnRiwayat.Click += BtnRiwayat_Click;
+
+            Button btnLogout = CreateMenuButton("🚪 Logout", 300);
+            btnLogout.BackColor = Color.DarkRed;
+            btnLogout.Click += (s, e) => { this.Close(); };
+
+            panelSidebar.Controls.Add(btnKatalog);
+            panelSidebar.Controls.Add(btnKeranjang);
+            panelSidebar.Controls.Add(btnRiwayat);
+            panelSidebar.Controls.Add(btnLogout);
+
+            // Setup Content
             panelProduk = new FlowLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 AutoScroll = true,
-                Padding = new Padding(10),
+                Padding = new Padding(20),
                 BackColor = Color.WhiteSmoke
             };
-            panelProduk.BackgroundImage = this.BackgroundImage;
-            panelProduk.BackgroundImageLayout = ImageLayout.Zoom;
+
             this.Controls.Add(panelProduk);
+            this.Controls.Add(panelHeader);
+            this.Controls.Add(panelSidebar);
         }
 
-        private void btnRefresh_Click(object sender, EventArgs e)
+        private Button CreateMenuButton(string text, int topPosition)
         {
-            LoadProdukToPanel();
+            Button btn = new Button
+            {
+                Text = text,
+                Top = topPosition + 20,
+                Left = 10,
+                Width = 200,
+                Height = 40,
+                FlatStyle = FlatStyle.Flat,
+                ForeColor = Color.White,
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Cursor = Cursors.Hand,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Padding = new Padding(10, 0, 0, 0)
+            };
+            btn.FlatAppearance.BorderSize = 0;
+            return btn;
+        }
+
+        private void BtnRiwayat_Click(object sender, EventArgs e)
+        {
+            RiwayatTransaksiForm formRiwayat = new RiwayatTransaksiForm(LoggedInUser);
+            formRiwayat.ShowDialog();
+        }
+
+        private void KeranjangBTN_Click(object sender, EventArgs e)
+        {
+            Keranjang formKeranjang = new Keranjang(Keranjang);
+            formKeranjang.ShowDialog();
         }
 
         public void LoadProdukToPanel()
         {
+            if (panelProduk == null) return;
+
             panelProduk.SuspendLayout();
             panelProduk.Controls.Clear();
 
@@ -53,9 +143,14 @@ namespace ChochoNest.View
             {
                 var listProduk = _controller.GetProdukFromDatabase();
 
+                if (listProduk.Count == 0)
+                {
+                    Label lblKosong = new Label { Text = "Belum ada produk.", AutoSize = true, Font = new Font("Segoe UI", 14) };
+                    panelProduk.Controls.Add(lblKosong);
+                }
+
                 foreach (var item in listProduk)
                 {
-                    // Hanya tampilkan produk yang masih ada stoknya
                     if (item.Stok > 0)
                     {
                         Panel kartu = CreateProdukCard(item);
@@ -74,28 +169,25 @@ namespace ChochoNest.View
         public void TambahKeKeranjang(int idProduk)
         {
             Keranjang.Add(idProduk);
-            MessageBox.Show("Berhasil ditambahkan ke keranjang!",
-                "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            MessageBox.Show("Berhasil ditambahkan ke keranjang!", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
         private Panel CreateProdukCard(Produk produk)
         {
             Panel card = new Panel
             {
-                Size = new Size(220, 320),
+                Size = new Size(200, 300),
                 BackColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle,
-                Margin = new Padding(10),
-                Cursor = Cursors.Hand
+                Margin = new Padding(15),
             };
 
             PictureBox pb = new PictureBox
             {
-                Size = new Size(180, 140),
-                Location = new Point(20, 10),
+                Size = new Size(180, 130),
+                Location = new Point(10, 10),
                 SizeMode = PictureBoxSizeMode.Zoom,
-                BackColor = Color.LightGray,
-                BorderStyle = BorderStyle.FixedSingle
+                BackColor = Color.WhiteSmoke
             };
 
             if (produk.gambarProduk != null && produk.gambarProduk.Length > 0)
@@ -107,16 +199,16 @@ namespace ChochoNest.View
                         pb.Image = Image.FromStream(ms);
                     }
                 }
-                catch { pb.BackColor = Color.Red; }
+                catch { pb.BackColor = Color.Gray; }
             }
 
             Label lblNama = new Label
             {
                 Text = produk.NamaProduk,
-                Font = new Font("Segoe UI", 11, FontStyle.Bold),
-                Location = new Point(10, 160),
-                Size = new Size(200, 40),
-                TextAlign = ContentAlignment.MiddleCenter
+                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Location = new Point(10, 150),
+                Size = new Size(180, 40),
+                TextAlign = ContentAlignment.TopCenter
             };
 
             Label lblHarga = new Label
@@ -124,83 +216,43 @@ namespace ChochoNest.View
                 Text = "Rp " + produk.Harga.ToString("N0"),
                 Font = new Font("Segoe UI", 10, FontStyle.Bold),
                 ForeColor = Color.DarkOrange,
-                Location = new Point(10, 200),
-                Size = new Size(200, 25),
+                Location = new Point(10, 190),
+                Size = new Size(180, 20),
                 TextAlign = ContentAlignment.MiddleCenter
             };
 
             Label lblStok = new Label
             {
-                Text = $"Tersedia: {produk.Stok}",
-                Font = new Font("Segoe UI", 9, FontStyle.Regular),
-                ForeColor = Color.Green,
-                Location = new Point(10, 225),
-                Size = new Size(200, 20),
+                Text = $"Stok: {produk.Stok}",
+                Font = new Font("Segoe UI", 8),
+                ForeColor = Color.Gray,
+                Location = new Point(10, 210),
+                Size = new Size(180, 15),
                 TextAlign = ContentAlignment.MiddleCenter
             };
 
-            Button btnMasukkanKeranjang = new Button
+            Button btnBeli = new Button
             {
-                Text = "Masukkan Ke Keranjang",
-                Size = new Size(190, 35),
-                Location = new Point(15, 260),
+                Text = "+ Keranjang",
+                Size = new Size(180, 35),
+                Location = new Point(10, 240),
                 BackColor = Color.SaddleBrown,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 10, FontStyle.Bold),
+                Font = new Font("Segoe UI", 9, FontStyle.Bold),
                 Cursor = Cursors.Hand,
-
-                // SIMPAN ID PRODUK KE TAG
                 Tag = produk.IdProduk
             };
-
-
-            btnMasukkanKeranjang.FlatAppearance.BorderSize = 0;
-
-            // Hover effect untuk tombol beli
-            btnMasukkanKeranjang.MouseEnter += (s, e) => btnMasukkanKeranjang.BackColor = Color.Chocolate;
-            btnMasukkanKeranjang.MouseLeave += (s, e) => btnMasukkanKeranjang.BackColor = Color.SaddleBrown;
-
-            btnMasukkanKeranjang.Click += (s, e) =>
-            {
-                int idProduk = (int)((Button)s).Tag;
-
-                // Tambahkan ke keranjang
-                TambahKeKeranjang(idProduk);
-            };
-
-
-            // Hover effect untuk card
-            card.MouseEnter += (s, e) =>
-            {
-                card.BackColor = Color.FromArgb(250, 250, 250);
-                card.BorderStyle = BorderStyle.Fixed3D;
-            };
-
-            card.MouseLeave += (s, e) =>
-            {
-                card.BackColor = Color.White;
-                card.BorderStyle = BorderStyle.FixedSingle;
-            };
+            btnBeli.FlatAppearance.BorderSize = 0;
+            btnBeli.Click += (s, e) => TambahKeKeranjang((int)((Button)s).Tag);
 
             card.Controls.Add(pb);
             card.Controls.Add(lblNama);
             card.Controls.Add(lblHarga);
             card.Controls.Add(lblStok);
-            card.Controls.Add(btnMasukkanKeranjang);
+            card.Controls.Add(btnBeli);
 
             return card;
-        }
-
-        private void KatalogPelanggan_Load(object sender, EventArgs e)
-        {
-
-        }
-
-        private void KeranjangBTN_Click(object sender, EventArgs e)
-        {
-            Keranjang formKeranjang = new Keranjang(Keranjang);
-            formKeranjang.ShowDialog();
         }
     }
 }

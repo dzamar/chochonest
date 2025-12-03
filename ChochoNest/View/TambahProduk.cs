@@ -102,7 +102,6 @@ namespace ChochoNest.View
 
         private void btn_Simpan_Click(object sender, EventArgs e)
         {
-            // 1. Validasi Input
             if (string.IsNullOrWhiteSpace(tb_NamaProduk.Text))
             {
                 MessageBox.Show("Nama produk tidak boleh kosong!", "Peringatan", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -121,18 +120,16 @@ namespace ChochoNest.View
                 return;
             }
 
-            // 2. Masukkan Data ke Objek Produk
             this.Produk.NamaProduk = tb_NamaProduk.Text;
             this.Produk.Harga = harga;
             this.Produk.Stok = stok;
 
-            // 3. Proses Gambar (Gunakan Huruf Besar: GambarProduk)
             if (gambarProduk.Image != null)
             {
                 using (MemoryStream ms = new MemoryStream())
                 {
                     gambarProduk.Image.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
-                    this.Produk.gambarProduk = ms.ToArray(); // <-- Perhatikan Huruf G Besar
+                    this.Produk.gambarProduk = ms.ToArray();
                 }
             }
             else
@@ -140,7 +137,6 @@ namespace ChochoNest.View
                 this.Produk.gambarProduk = null;
             }
 
-            // 4. Simpan ke Database
             try
             {
                 if (this.Produk.IdProduk == 0)

@@ -9,8 +9,9 @@ namespace ChochoNest.Models
     public class User
     {
         private int _id;
-        private string _username;
-        private string _password;
+        private string? _username;
+        private string? _password;
+        private string? _role;
 
         public int Id
         {
@@ -28,6 +29,12 @@ namespace ChochoNest.Models
         {
             get { return _password; }
             set { _password = value; }
+        }
+
+        public string Role
+        {
+            get { return _role; }
+            set { _role = value; }
         }
     }
 }

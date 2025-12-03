@@ -35,7 +35,6 @@ namespace ChochoNest.View
                 return;
             }
 
-            // Kelompokkan jika ada item yang sama
             var items = _listIdProduk
                 .GroupBy(x => x)
                 .Select(g => new { IdProduk = g.Key, Qty = g.Count() })
@@ -54,7 +53,6 @@ namespace ChochoNest.View
 
         private void AddProdukToUI(Produk p, int qty)
         {
-            // Contoh tampilan sederhana
             Label lbl = new Label();
             lbl.Text = $"{p.NamaProduk}  x{qty}   | Rp {p.Harga:N0}";
             lbl.AutoSize = true;

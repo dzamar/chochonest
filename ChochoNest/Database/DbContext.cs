@@ -1,17 +1,17 @@
-﻿using System;
+using System;
 using DotNetEnv;
 
 namespace ChochoNest.Database
 {
     public class DbContext
     {
-        private string _dbHost;
-        private string _dbPort;
-        private string _dbUser;
-        private string _dbPassword;
-        private string _dbName;
-        private string _sslMode;
-        private string _channelBinding;
+        private string? _dbHost;
+        private string? _dbPort;
+        private string? _dbUser;
+        private string? _dbPassword;
+        private string? _dbName;
+        private string? _sslMode;
+        private string? _channelBinding;
 
         public string connStr;
 
@@ -28,7 +28,7 @@ namespace ChochoNest.Database
             _channelBinding = Environment.GetEnvironmentVariable("Channel_Binding") ?? Environment.GetEnvironmentVariable("CHANNEL_BINDING");
 
 
-            connStr = $"Host={_dbHost};Port={_dbPort};Username={_dbUser};Password={_dbPassword};Database={_dbName};SSL Mode={_sslMode};Channel Binding={_channelBinding}";
+            connStr = $"Host={_dbHost!};Port={_dbPort!};Username={_dbUser!};Password={_dbPassword!};Database={_dbName!};SSL Mode={_sslMode!};Channel Binding={_channelBinding!};Pooling=true;";
         }
     }
 }
